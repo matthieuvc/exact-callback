@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<meta name="robots" content="noindex, nofollow">
+<title>OAuth callback</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 680px; margin: 48px auto; padding: 0 20px; color: #1f2328; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 8px 0; }
+  textarea { width: 100%; box-sizing: border-box; height: 110px; font: 13px/1.4 ui-monospace, monospace; padding: 8px; border: 1px solid #c8ccd1; border-radius: 6px; resize: vertical; }
+  button { margin-top: 10px; padding: 8px 16px; font: inherit; border: 0; border-radius: 6px; background: #1f6feb; color: #fff; cursor: pointer; }
+  .muted { color: #59636e; font-size: 13px; }
+  .err { color: #b42318; }
+</style>
+</head>
+<body>
+<h1 id="title">OAuth callback</h1>
+<p id="msg"></p>
+<div id="box" hidden>
+  <textarea id="url" readonly></textarea>
+  <button id="copy" type="button">Kopieer</button>
+  <span id="done" class="muted"></span>
+</div>
+<p class="muted">Deze pagina is statisch: ze leest alleen de adresbalk en stuurt niets door. De code is eenmalig bruikbaar, verloopt na enkele minuten en is waardeloos zonder het client secret.</p>
+<script>
+  var full = location.href;
+  var q = new URLSearchParams(location.search);
+  var msg = document.getElementById('msg');
+  if (q.get('code')) {
+    msg.textContent = 'Inloggen gelukt. Kopieer de volledige URL hieronder en plak die in het script (binnen enkele minuten).';
+    document.getElementById('url').value = full;
+    document.getElementById('box').hidden = false;
+    // haal de code uit de adresbalk en de browsergeschiedenis
+    history.replaceState(null, '', location.pathname);
+  } else if (q.get('error')) {
+    document.getElementById('title').textContent = 'Inloggen mislukt';
+    msg.className = 'err';
+    msg.textContent = q.get('error') + (q.get('error_description') ? ': ' + q.get('error_description') : '');
+  } else {
+    msg.textContent = 'Geen code ontvangen. Deze pagina dient alleen als redirect URI voor een OAuth-login.';
+  }
+  document.getElementById('copy').onclick = function () {
+    var t = document.getElementById('url');
+    t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(full) : Promise.reject()).then(
+      function () { document.getElementById('done').textContent = 'Gekopieerd.'; },
+      function () { document.execCommand('copy'); document.getElementById('done').textContent = 'Gekopieerd.'; }
+    );
+  };
+</script>
+</body>
+</html>
